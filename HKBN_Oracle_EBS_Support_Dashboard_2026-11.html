@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKBN Oracle EBS R12 User Support Monthly Dashboard</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f294a;
+      --primary-light: #1e40af;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --info: #2563eb;
+      --info-bg: #eff6ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background-color: var(--bg-page); color: var(--text-main); line-height: 1.55; }
+    .topbar { background: linear-gradient(135deg, #0b1f3a 0%, #163b6b 100%); color: #ffffff; padding: 22px 28px; box-shadow: 0 2px 10px rgba(11, 31, 58, 0.18); }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand-area { display: flex; flex-direction: column; gap: 4px; }
+    .brand-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7dd3fc; }
+    .brand-title { font-size: 22px; font-weight: 700; }
+    .brand-subtitle { font-size: 13px; color: #cbd5e1; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .lang-group { display: inline-flex; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 3px; }
+    .lang-btn { background: transparent; border: none; color: #e2e8f0; font-family: var(--font-sans); font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 6px; cursor: pointer; }
+    .lang-btn.active { background: #ffffff; color: #0f294a; }
+    .btn-export { display: inline-flex; align-items: center; gap: 7px; background: #0284c7; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px; padding: 8px 15px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-export:hover { background: #0369a1; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 28px 48px; }
+    .filter-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .filter-item { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 1; }
+    .filter-item.search-box { flex: 2; min-width: 220px; }
+    .filter-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .filter-control { width: 100%; padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-family: var(--font-sans); font-size: 13px; color: var(--text-main); background: #ffffff; }
+    .btn-reset { align-self: flex-end; padding: 7px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 7px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm); border-top: 4px solid var(--primary); display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-card.kpi-success { border-top-color: var(--success); }
+    .kpi-card.kpi-warning { border-top-color: var(--warning); }
+    .kpi-card.kpi-danger { border-top-color: var(--danger); }
+    .kpi-card.kpi-accent { border-top-color: var(--accent); }
+    .kpi-title { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+    .kpi-value { font-size: 28px; font-weight: 700; color: var(--text-main); line-height: 1.15; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .progress-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--success); border-radius: 999px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .section-title { font-size: 16px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .section-badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+    .watchlist-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 5px solid var(--warning); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px; box-shadow: var(--shadow-sm); }
+    .watchlist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; }
+    .watch-item { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; padding: 13px 15px; display: flex; flex-direction: column; gap: 6px; }
+    .watch-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .case-id-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 700; color: var(--primary-light); background: var(--info-bg); padding: 2px 8px; border-radius: 5px; }
+    .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+    .tag-warning { background: var(--warning-bg); color: #b45309; border: 1px solid var(--warning-border); }
+    .tag-danger { background: var(--danger-bg); color: #b91c1c; border: 1px solid var(--danger-border); }
+    .tag-success { background: var(--success-bg); color: #047857; border: 1px solid var(--success-border); }
+    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 24px; }
+    @media (max-width: 960px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+    .chart-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .chart-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .chart-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .metric-toggle { display: inline-flex; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 7px; padding: 2px; }
+    .metric-btn { border: none; background: transparent; font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+    .metric-btn.active { background: #ffffff; color: var(--primary); }
+    .chart-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .hist-wrap { display: flex; align-items: flex-end; justify-content: space-around; height: 195px; padding: 18px 12px 8px; border-bottom: 1.5px solid #cbd5e1; background: repeating-linear-gradient(to top, transparent, transparent 38px, #f1f5f9 38px, #f1f5f9 39px); gap: 14px; }
+    .hist-col { flex: 1; max-width: 96px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .hist-val { font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+    .hist-bar { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; }
+    .hist-labels { display: flex; justify-content: space-around; padding: 8px 12px 0; gap: 14px; }
+    .hist-label { flex: 1; max-width: 96px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .hbar-list { display: flex; flex-direction: column; gap: 13px; }
+    .hbar-row { display: flex; flex-direction: column; gap: 5px; }
+    .hbar-meta { display: flex; justify-content: space-between; font-size: 13px; }
+    .hbar-name { font-weight: 600; color: var(--text-main); }
+    .hbar-num { font-weight: 700; color: var(--text-secondary); }
+    .hbar-track { width: 100%; height: 11px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 999px; }
+    .donut-layout { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 20px; padding: 10px 0; }
+    .donut-legend { display: flex; flex-direction: column; gap: 10px; min-width: 190px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-main); }
+    .legend-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+    .table-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .table-responsive { width: 100%; overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    thead th { background: #f8fafc; color: var(--text-secondary); font-weight: 700; padding: 11px 12px; border-bottom: 2px solid var(--border); white-space: nowrap; cursor: pointer; }
+    tbody tr.main-row { border-bottom: 1px solid var(--border); }
+    tbody tr.main-row:hover { background: #f8fafc; }
+    tbody td { padding: 11px 12px; vertical-align: top; }
+    .summary-cell { max-width: 340px; color: var(--text-main); }
+    .btn-detail { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 10px; font-family: var(--font-sans); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .detail-row { display: none; background: #f8fafc; border-bottom: 1px solid var(--border); }
+    .detail-row.open { display: table-row; }
+    .detail-box { padding: 14px 18px; display: grid; grid-template-columns: 2fr 1fr; gap: 16px; border-left: 3px solid var(--accent); margin: 6px 12px 12px; background: #ffffff; border-radius: 6px; }
+    @media (max-width: 820px) { .detail-box { grid-template-columns: 1fr; } }
+    .detail-heading { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .detail-text { font-size: 13px; color: var(--text-secondary); white-space: pre-line; }
+    .footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .toolbar-actions, .filter-card, .btn-detail, .metric-toggle { display: none !important; }
+      .topbar { padding: 14px 18px; border-radius: 8px; margin-bottom: 12px; }
+      .container { padding: 0; max-width: 100%; }
+      .kpi-card, .watchlist-card, .chart-card, .table-card { box-shadow: none !important; break-inside: avoid; }
+      .detail-row { display: table-row !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <div class="brand-badge"><span>HKBN Group &bull; ORACLE EBS R12</span></div>
+        <h1 class="brand-title" id="ui-app-title">Oracle EBS R12 用戶支援月度管理儀表板</h1>
+        <p class="brand-subtitle" id="ui-app-subtitle">管理層高階摘要（Executive Summary）&bull; 支援個案統計、處理週期分佈與跟進狀態</p>
+      </div>
+      <div class="toolbar-actions">
+        <div class="lang-group" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="zh-HK" onclick="setLanguage('zh-HK')">繁體中文</button>
+          <button type="button" class="lang-btn" data-lang="zh-CN" onclick="setLanguage('zh-CN')">简体中文</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+        </div>
+        <button type="button" class="btn-export" onclick="exportToPDF()">
+          <span id="ui-btn-export">匯出 PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-card">
+      <div class="filter-item"><label class="filter-label" id="ui-lbl-month" for="filter-month">匯報月份</label><select id="filter-month" class="filter-control" onchange="renderAll()"></select></div>
+      <div class="filter-item"><label class="filter-label" id="ui-lbl-dept" for="filter-dept">所屬部門</label><select id="filter-dept" class="filter-control" onchange="renderAll()"></select></div>
+      <div class="filter-item"><label class="filter-label" id="ui-lbl-module" for="filter-module">系統模組</label><select id="filter-module" class="filter-control" onchange="renderAll()"></select></div>
+      <div class="filter-item"><label class="filter-label" id="ui-lbl-owner" for="filter-owner">負責人</label><select id="filter-owner" class="filter-control" onchange="renderAll()"></select></div>
+      <div class="filter-item"><label class="filter-label" id="ui-lbl-status" for="filter-status">處理狀態</label><select id="filter-status" class="filter-control" onchange="renderAll()"></select></div>
+      <div class="filter-item search-box"><label class="filter-label" id="ui-lbl-search" for="filter-search">關鍵字搜尋（編號／提報人／負責人／摘要）</label><input type="text" id="filter-search" class="filter-control" oninput="renderAll()" placeholder="輸入關鍵字..." /></div>
+      <button type="button" class="btn-reset" id="ui-btn-reset" onclick="resetFilters()">重設篩選</button>
+    </section>
+
+    <section class="kpi-grid" id="kpi-container"></section>
+
+    <section class="watchlist-card" id="watchlist-section">
+      <div class="section-header">
+        <div class="section-title"><span id="ui-watch-title">未結案／進行中個案跟進重點</span><span class="section-badge" id="watch-count-badge">0</span></div>
+        <span style="font-size:12px; color:var(--text-muted);" id="ui-watch-hint">優先展示尚未結案或滯留超過 7 天之支援項目</span>
+      </div>
+      <div class="watchlist-grid" id="watchlist-container"></div>
+    </section>
+
+    <section class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-card-head"><div><h2 class="chart-title" id="ui-c1-title">處理天數分佈直方圖（Histogram）</h2><p class="chart-desc" id="ui-c1-desc">按處理週期區間統計個案分佈，識別快速結案與長尾滯留情況</p></div></div>
+        <div class="chart-body" id="chart-histogram"></div>
+      </article>
+      <article class="chart-card">
+        <div class="chart-card-head">
+          <div><h2 class="chart-title" id="ui-c2-title">部門與系統模組統計（Bar Chart）</h2><p class="chart-desc" id="ui-c2-desc">支援切換「個案數量」或「累計顧問工時（小時）」檢視資源分佈</p></div>
+          <div class="metric-toggle">
+            <button type="button" class="metric-btn active" id="btn-metric-cases" onclick="setBarMetric('cases')">個案數</button>
+            <button type="button" class="metric-btn" id="btn-metric-hours" onclick="setBarMetric('hours')">工時 (h)</button>
+          </div>
+        </div>
+        <div class="chart-body" id="chart-dept-module"></div>
+      </article>
+      <article class="chart-card">
+        <div class="chart-card-head"><div><h2 class="chart-title" id="ui-c3-title">個案處理狀態佔比（Status Breakdown）</h2><p class="chart-desc" id="ui-c3-desc">已完成、進行中（7 天內）與滯留超過 7 天個案結構</p></div></div>
+        <div class="chart-body" id="chart-status-donut"></div>
+      </article>
+      <article class="chart-card">
+        <div class="chart-card-head"><div><h2 class="chart-title" id="ui-c4-title">個案類型與根本原因分析（Root Cause & Type）</h2><p class="chart-desc" id="ui-c4-desc">按工作類型與成因分類統計，輔助預防性優化與培訓規劃</p></div></div>
+        <div class="chart-body" id="chart-type-cause"></div>
+      </article>
+      <article class="chart-card" style="grid-column: 1 / -1;">
+        <div class="chart-card-head">
+          <div><h2 class="chart-title" id="ui-c5-title">各負責人處理個案與工時分佈（Workload by Owner）</h2><p class="chart-desc" id="ui-c5-desc">統計每位負責人的處理個案數量、已完成／進行中狀態拆解及累計顧問工時</p></div>
+          <div style="display:flex; gap:14px; align-items:center; font-size:12px; font-weight:600; color:var(--text-secondary);">
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#059669;display:inline-block;"></span><span id="ui-leg-done">已解決／已完成</span></span>
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;display:inline-block;"></span><span id="ui-leg-active">進行中／待確認</span></span>
+          </div>
+        </div>
+        <div class="chart-body" id="chart-owner-workload"></div>
+      </article>
+    </section>
+
+    <section class="table-card">
+      <div class="section-header">
+        <div class="section-title"><span id="ui-tbl-title">支援個案詳細記錄表</span><span class="section-badge" id="tbl-count-badge">0</span></div>
+        <span style="font-size:12px; color:var(--text-muted);" id="ui-tbl-hint">點擊「查看細節」可展開完整技術排查方案與備註（匯出 PDF 時自動展開全部細節）</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('id')" id="th-id">個案編號 &#8597;</th>
+              <th onclick="sortBy('startDate')" id="th-date">處理日期 &#8597;</th>
+              <th onclick="sortBy('department')" id="th-dept">部門／提報人 &#8597;</th>
+              <th onclick="sortBy('module')" id="th-mod">系統模組 &#8597;</th>
+              <th id="th-summary">問題／需求摘要</th>
+              <th onclick="sortBy('owner')" id="th-owner">負責人 &#8597;</th>
+              <th onclick="sortBy('statusCategory')" id="th-status">處理狀態 &#8597;</th>
+              <th onclick="sortBy('days')" id="th-days">天數 &#8597;</th>
+              <th onclick="sortBy('hours')" id="th-hours">工時 &#8597;</th>
+              <th id="th-action">詳情</th>
+            </tr>
+          </thead>
+          <tbody id="cases-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="ui-footer-left">資料來源：HKBN User Support Monthly Report（唯讀管理層視圖）</span>
+      <span id="ui-footer-right">顧問負責人：Eric Au &bull; 報表基準日：2026-12-05</span>
+    </footer>
+  </main>
+
+  <script>
+    const CASES_DATA = [
+  {
+    "id": "EBS-202611-003",
+    "month": "2026-11",
+    "startDate": "2026-11-06",
+    "reporter": "Jeff Lai",
+    "department": "Finance",
+    "module": "INV / CST",
+    "type": "Period-End Support",
+    "priority": "P2 - High",
+    "owner": "Eric Au",
+    "statusCategory": "completed",
+    "targetDate": "2026-11-30",
+    "completedDate": "2026-11-30",
+    "days": 24,
+    "hours": 6.0,
+    "rootCause": "User Operation Error",
+    "srNumber": "",
+    "i18n": {
+      "zh-HK": {
+        "statusText": "已解決／已完成",
+        "summary": "財務部於 NOV-26 月結對賬期間，發現總賬科目 206004 之 Material Transaction Distribution 報表變動金額與 GL Account Inquiry 存在 HKD 27,884,740.70 差異，需協助排查底層庫存交易與會計分錄原因以完成月結。",
+        "resolution": "1. 針對異常料號（Inventory_item_id = 342616，Organization_id = 103）執行 MMT、MTA、CIC 及 CICD 四項底層資料表唯讀 SQL 查詢並匯出數據（2026-04-01 至 2027-01-31，MMT 共 74,888 筆）提供予 Oracle Support 工程師（Rajesh）協作排查。2. 同步核查 Cost Management 至 General Ledger 傳票過賬狀態，確認差異成因為財務部人員執行 Journal Import 後遺漏於 GL 執行最終過賬（Post）。3. 財務部於 2026-11-30 補行過賬三筆傳票（Document 127178212 兩筆及 127178213 一筆，淨變動金額合計 HKD 27,884,740.70），系統餘額完全平賬並正式結案。",
+        "remarks": "已生成支援結案報告（ERP-CS-2026-1130-01）及雙語結案通知電郵草稿；財務部確認差異金額 HKD 27,884,740.70 已 100% 平賬，可通知 Oracle Support（Rajesh）關閉對應 Service Request。"
+      },
+      "zh-CN": {
+        "statusText": "已解决／已完成",
+        "summary": "财务部于 NOV-26 月结对账期间，发现总账科目 206004 之 Material Transaction Distribution 报表变动金额与 GL Account Inquiry 存在 HKD 27,884,740.70 差异，需协助排查底层库存交易与会计分录原因以完成月结。",
+        "resolution": "1. 针对异常料号（Inventory_item_id = 342616，Organization_id = 103）执行 MMT、MTA、CIC 及 CICD 四项底层数据表只读 SQL 查询并导出数据（2026-04-01 至 2027-01-31，MMT 共 74,888 笔）提供予 Oracle Support 工程师（Rajesh）协作排查。2. 同步核查 Cost Management 至 General Ledger 凭证过账状态，确认差异成因为财务部人员执行 Journal Import 后遗漏于 GL 执行最终过账（Post）。3. 财务部于 2026-11-30 补行过账三笔凭证（Document 127178212 两笔及 127178213 一笔，净变动金额合计 HKD 27,884,740.70），系统余额完全平账并正式结案。",
+        "remarks": "已生成支援结案报告（ERP-CS-2026-1130-01）及双语结案通知电邮草稿；财务部确认差异金额 HKD 27,884,740.70 已 100% 平账，可通知 Oracle Support（Rajesh）关闭对应 Service Request。"
+      },
+      "en": {
+        "statusText": "Resolved / Completed",
+        "summary": "During the NOV-26 month-end reconciliation, Finance identified a discrepancy of HKD 27,884,740.70 on GL Account 206004 between the Material Transaction Distribution report movement and GL Account Inquiry. Assisted in investigating underlying inventory transactions and accounting entries to complete month-end closing.",
+        "resolution": "1. Executed read-only SQL queries across four base tables (MMT, MTA, CIC, and CICD) for the affected item (Inventory_item_id = 342616, Organization_id = 103) covering 2026-04-01 to 2027-01-31 (74,888 MMT records) and exported the dataset to Oracle Support engineer Rajesh for joint investigation. 2. Verified journal posting status from Cost Management to General Ledger, confirming the variance occurred because Finance users omitted the final GL Post step after running Journal Import. 3. Finance posted the three unposted journals on 2026-11-30 (two entries under Document 127178212 and one under Document 127178213, totaling HKD 27,884,740.70 net movement), fully reconciling the account balance and closing the case.",
+        "remarks": "Generated Case Study Summary Report (ERP-CS-2026-1130-01) and bilingual closing notification email draft. Finance confirmed the HKD 27,884,740.70 variance is 100% reconciled; Oracle Support (Rajesh) can be notified to close the corresponding Service Request."
+      }
+    }
+  },
+  {
+    "id": "EBS-202611-004",
+    "month": "2026-11",
+    "startDate": "2026-11-09",
+    "reporter": "Monza Lam",
+    "department": "IT",
+    "module": "PO / AME",
+    "type": "Configuration / CR",
+    "priority": "P2 - High",
+    "owner": "Eric Au",
+    "statusCategory": "completed",
+    "targetDate": "2026-11-20",
+    "completedDate": "2026-12-02",
+    "days": 23,
+    "hours": 12.0,
+    "rootCause": "Master Data / Setup",
+    "srNumber": "4-0004266562",
+    "i18n": {
+      "zh-HK": {
+        "statusText": "已解決／已完成",
+        "summary": "因應集團《決策審批制度（2026年第一次修訂）》，需重新配置 Oracle EBS R12 採購申請（PR）與標準採購單（Standard PO）審批路徑及金額矩陣（含 PR 管理委員會平行全數會簽及 PO 採購部三級職位層級架構），並解決 UAT2 測試期間 PR 平行通知自動取消、20M 邊界條件漏判及 PO 保留會計期間未開啟報錯。",
+        "resolution": "1. PR 審批（Oracle AME）：立案 Oracle SR 4-0004266562 確認 AME 平行群組預設採 First-responder-wins 機制後，改以 Static Parent Approver Group（Voting Method = Consensus、Order Number = 1）包覆 N_MC (ITCSS) 與 N_MC (PRO) 實現跨組會簽，啟用 Pre/Post Chain 動作類型並修正 >= 20,000,000 HKD 邊界條件。2. Standard PO 審批（Position Hierarchy）：核實 PO 採用傳統職位層級架構，複製新版 Standard PO Approval 並將中間審批節點調整為 PRO_Manager（<= 50K）、PRO_DH（50K-1M）及 PRO MC（> 1M）。3. 排除 UAT2 未來日期提交 PO 報錯：執行 Open Encumbrance Year（Request ID 31495908）開啟 HKD Ledger 之 2028 保留年度，完成全部 PR 與 PO 測試案例並由 ITSA 於 2026-11-20 週末部署至 Production 上線。",
+        "remarks": "已生成支援結案報告（ERP-CS-2026-1202-01）；Production 環境已於 2026-11-20 週末完成全域部署上線，截至 2026-12-02 用戶未再回報異常，正式確認結案。"
+      },
+      "zh-CN": {
+        "statusText": "已解决／已完成",
+        "summary": "因应集团《决策审批制度（2026年第一次修订）》，需重新配置 Oracle EBS R12 采购申请（PR）与标准采购单（Standard PO）审批路径及金额矩阵（含 PR 管理委员会平行全数会签及 PO 采购部三级职位层级架构），并解决 UAT2 测试期间 PR 平行通知自动取消、20M 边界条件漏判及 PO 保留会计期间未开启报错。",
+        "resolution": "1. PR 审批（Oracle AME）：立案 Oracle SR 4-0004266562 确认 AME 平行群组预设采 First-responder-wins 机制后，改以 Static Parent Approver Group（Voting Method = Consensus、Order Number = 1）包覆 N_MC (ITCSS) 与 N_MC (PRO) 实现跨组会签，启用 Pre/Post Chain 动作类型并修正 >= 20,000,000 HKD 边界条件。2. Standard PO 审批（Position Hierarchy）：核实 PO 采用传统职位层级架构，复制新版 Standard PO Approval 并将中间审批节点调整为 PRO_Manager（<= 50K）、PRO_DH（50K-1M）及 PRO MC（> 1M）。3. 排除 UAT2 未来日期提交 PO 报错：执行 Open Encumbrance Year（Request ID 31495908）开启 HKD Ledger 之 2028 保留年度，完成全部 PR 与 PO 测试案例并由 ITSA 于 2026-11-20 周末部署至 Production 上线。",
+        "remarks": "已生成支援结案报告（ERP-CS-2026-1202-01）；Production 环境已于 2026-11-20 周末完成全域部署上线，截至 2026-12-02 用户未再回报异常，正式确认结案。"
+      },
+      "en": {
+        "statusText": "Resolved / Completed",
+        "summary": "Following the Group Delegation of Authority (First Revision 2026), reconfigure Oracle EBS R12 Purchase Requisition (PR) and Standard Purchase Order (Standard PO) approval hierarchies and amount matrices (including parallel consensus sign-off for PR Management Committee and a three-tier Position Hierarchy for Procurement on PO), and resolve UAT2 issues including automatic cancellation of parallel PR notifications, missing >= 20M threshold evaluation, and unopened encumbrance fiscal year errors on PO.",
+        "resolution": "1. PR Approval (Oracle AME): Logged Oracle SR 4-0004266562 to confirm AME parallel groups default to First-responder-wins, then used a Static Parent Approver Group (Voting Method = Consensus, Order Number = 1) wrapping N_MC (ITCSS) and N_MC (PRO) for cross-group consensus sign-off, enabled Pre/Post Chain action types, and fixed the >= HKD 20,000,000 threshold condition. 2. Standard PO Approval (Position Hierarchy): Verified PO uses classic Position Hierarchy, cloned the updated Standard PO Approval hierarchy, and set intermediate nodes to PRO_Manager (<= 50K), PRO_DH (50K-1M), and PRO MC (> 1M). 3. Resolved UAT2 future-dated PO encumbrance error: Ran Open Encumbrance Year (Request ID 31495908) to open encumbrance year 2028 for the HKD Ledger, completed all PR/PO test cases, and deployed to Production over the 2026-11-20 weekend via ITSA.",
+        "remarks": "Generated Case Study Summary Report (ERP-CS-2026-1202-01). Deployed globally to Production over the 2026-11-20 weekend with no further issues reported as of 2026-12-02; formally closed."
+      }
+    }
+  },
+  {
+    "id": "EBS-202611-005",
+    "month": "2026-11",
+    "startDate": "2026-11-18",
+    "reporter": "Monza Lam",
+    "department": "IT",
+    "module": "PO / AME",
+    "type": "Configuration / CR",
+    "priority": "P2 - High",
+    "owner": "Eric Au",
+    "statusCategory": "completed",
+    "targetDate": "2026-11-20",
+    "completedDate": "2026-12-02",
+    "days": 21,
+    "hours": 4.0,
+    "rootCause": "Master Data / Setup",
+    "srNumber": "",
+    "i18n": {
+      "zh-HK": {
+        "statusText": "已解決／已完成",
+        "summary": "針對 HKBN（ESSID）PR 與 Standard PO 審批路徑配置需求，釐清 Standard PO 實際採用傳統職位層級架構（Standard PO Approval Position Hierarchy）而非 Oracle AME，並完成採購部三級審批矩陣（PRO_Manager → PRO_DH → PRO MC）配置及回覆 AME 規則更新提示與在途單據影響查詢。",
+        "resolution": "1. 核實 UAT2 與 Production 環境配置，確認 Standard PO 使用傳統職位層級架構（Standard PO Approval）及 Approval Groups，Oracle AME 僅適用於 PR；保留頂層 AD.DEPT HEAD（空置容器）及底層 FINPL.BUYER（20 位採購員，不可批核），建立新版層級將中間審批節點調整為 PRO_Manager（Wendy TM Yik，<= HKD 50,000）→ PRO_DH（Karen WY Lee，HKD 50,000.01–1,000,000）→ PRO MC（Shen Qingyi，> HKD 1,000,000），並完成 Test Workbench 測試案例（TC-01、TC-04 及金額 2,000,000）。2. 針對 Monza Lam 於 2026-11-18 更新規則 End Date 時查詢之「Query has exceeded 300 rows...」提示及在途 PO 單據影響進行說明，確認規則更新成功且不影響已提交在途單據。3. 截至 2026-12-02 未收到進一步反饋，正式結案。",
+        "remarks": "已生成支援結案報告（ERP-CS-2026-1202-01）及雙語結案通知電郵草稿；截至 2026-12-02 觀察期滿無收到 Monza Lam 進一步反饋，正式結案，日後如有需要可隨時重開。"
+      },
+      "zh-CN": {
+        "statusText": "已解决／已完成",
+        "summary": "针对 HKBN（ESSID）PR 与 Standard PO 审批路径配置需求，厘清 Standard PO 实际采用传统职位层级架构（Standard PO Approval Position Hierarchy）而非 Oracle AME，并完成采购部三级审批矩阵（PRO_Manager → PRO_DH → PRO MC）配置及回复 AME 规则更新提示与在途单据影响查询。",
+        "resolution": "1. 核实 UAT2 与 Production 环境配置，确认 Standard PO 使用传统职位层级架构（Standard PO Approval）及 Approval Groups，Oracle AME 仅适用于 PR；保留顶层 AD.DEPT HEAD（空置容器）及底层 FINPL.BUYER（20 位采购员，不可批核），建立新版层级将中间审批节点调整为 PRO_Manager（Wendy TM Yik，<= HKD 50,000）→ PRO_DH（Karen WY Lee，HKD 50,000.01–1,000,000）→ PRO MC（Shen Qingyi，> HKD 1,000,000），并完成 Test Workbench 测试案例（TC-01、TC-04 及金额 2,000,000）。2. 针对 Monza Lam 于 2026-11-18 更新规则 End Date 时查询之「Query has exceeded 300 rows...」提示及在途 PO 单据影响进行说明，确认规则更新成功且不影响已提交在途单据。3. 截至 2026-12-02 未收到进一步反馈，正式结案。",
+        "remarks": "已生成支援结案报告（ERP-CS-2026-1202-01）及双语结案通知电邮草稿；截至 2026-12-02 观察期满无收到 Monza Lam 进一步反馈，正式结案，日後如有需要可随时重开。"
+      },
+      "en": {
+        "statusText": "Resolved / Completed",
+        "summary": "For HKBN (ESSID) PR and Standard PO approval path configuration, clarify that Standard PO uses the classic Position Hierarchy (Standard PO Approval Position Hierarchy) rather than Oracle AME, complete the three-tier Procurement approval matrix (PRO_Manager -> PRO_DH -> PRO MC), and address the AME rule End Date query warning and in-flight PO impact.",
+        "resolution": "1. Verified UAT2 and Production configurations, confirming Standard PO uses classic Position Hierarchy (Standard PO Approval) and Approval Groups while Oracle AME applies to PR only; kept top-level AD.DEPT HEAD (vacant container) and bottom-level FINPL.BUYER (20 buyers, non-approver), created the updated hierarchy with PRO_Manager (Wendy TM Yik, <= HKD 50,000) -> PRO_DH (Karen WY Lee, HKD 50,000.01-1,000,000) -> PRO MC (Shen Qingyi, > HKD 1,000,000), and completed Test Workbench cases (TC-01, TC-04, and HKD 2,000,000). 2. Addressed Monza Lam's 2026-11-18 query regarding the 'Query has exceeded 300 rows...' warning when updating rule End Date and impact on in-flight POs, confirming rule updates succeeded without affecting submitted in-flight POs. 3. Closed formally on 2026-12-02 with no further feedback received.",
+        "remarks": "Generated Case Study Summary Report (ERP-CS-2026-1202-01) and bilingual closing notification email draft. Observation period ended 2026-12-02 with no further feedback from Monza Lam; formally closed and reopenable if needed."
+      }
+    }
+  },
+  {
+    "id": "EBS-202611-006",
+    "month": "2026-11",
+    "startDate": "2026-11-25",
+    "reporter": "Vivian Yuen",
+    "department": "Finance",
+    "module": "INV / FA",
+    "type": "Bug / Incident",
+    "priority": "P2 - High",
+    "owner": "Eric Au",
+    "statusCategory": "completed",
+    "targetDate": "2026-12-05",
+    "completedDate": "2026-12-05",
+    "days": 10,
+    "hours": 4.0,
+    "rootCause": "Master Data / Setup",
+    "srNumber": "",
+    "i18n": {
+      "zh-HK": {
+        "statusText": "已解決／已完成",
+        "summary": "財務部反映庫存組織 NO2 中前綴為 EP、SE 及 PC 的物料（共 141 項、總值 HKD 26,739,526.53）於收貨入庫後未能自動拋轉至 Fixed Assets（FA）模組進行折舊與資產管理，需協助排查系統自動拋轉機制、介面錯誤及物料主檔設定原因。",
+        "resolution": "1. 審計附件 NO2 FA items.xlsx（141 項物料、總庫存數量 87,585 件、總值 HKD 26,739,526.53），確認 100% 數量與金額均位於 Subinventory（Receiving 與 Intransit 均為 0），收貨動作已完成；同時識別出清單混入 2 項非目標前綴物料（MK、MS）、3 項分類錯配物料（SE 料號歸屬 [EP] 類別）及 28 項單價低於 HKD 100 之低值配件。2. 整理 Oracle EBS R12 Asset Tracking（INV-to-FA）標準設定檢查路徑與三組唯讀排查 SQL，核對物料主檔（Track in Install Base、Create Fixed Asset、Asset Category）、Costing/SLA 狀態及 FA_MASS_ADDITIONS 佇列。3. 業務用戶 Vivian Yuen 於 2026-12-04 實測驗證 AP-to-FA 拋轉行為並核查物料主檔後，確認系統採用標準 Inventory-to-FA 功能拋轉資產，而部分物料漏轉原因為 Item Attributes 設定不正確；雙方確認原因後於 2026-12-05 正式結案。",
+        "remarks": "已生成支援結案報告（ERP-CS-2026-1205-01，中英文版本）及雙語結案通知電郵草稿；用戶 Vivian Yuen 於 2026-12-04 確認部分物料之 Item Attributes 設定不正確且系統採用標準 INV-to-FA 功能運作，同意先行正式結案。"
+      },
+      "zh-CN": {
+        "statusText": "已解决／已完成",
+        "summary": "财务部反映库存组织 NO2 中前缀为 EP、SE 及 PC 的物料（共 141 项、总值 HKD 26,739,526.53）于收货入库后未能自动抛转至 Fixed Assets（FA）模块进行折旧与资产管理，需协助排查系统自动抛转机制、接口错误及物料主档设定原因。",
+        "resolution": "1. 审计附件 NO2 FA items.xlsx（141 项物料、总库存数量 87,585 件、总值 HKD 26,739,526.53），确认 100% 数量与金额均位于 Subinventory（Receiving 与 Intransit 均为 0），收货动作已完成；同时识别出清单混入 2 项非目标前缀物料（MK、MS）、3 项分类错配物料（SE 料号归属 [EP] 类别）及 28 项单价低于 HKD 100 之低值配件。2. 整理 Oracle EBS R12 Asset Tracking（INV-to-FA）标准设定检查路径与三组只读排查 SQL，核对物料主档（Track in Install Base、Create Fixed Asset、Asset Category）、Costing/SLA 状态及 FA_MASS_ADDITIONS 队列。3. 业务用户 Vivian Yuen 于 2026-12-04 实测验证 AP-to-FA 抛转行为并核查物料主档后，确认系统采用标准 Inventory-to-FA 功能抛转资产，而部分物料漏转原因为 Item Attributes 设定不正确；双方确认原因后于 2026-12-05 正式结案。",
+        "remarks": "已生成支援结案报告（ERP-CS-2026-1205-01，中英文版本）及双语结案通知电邮草稿；用户 Vivian Yuen 于 2026-12-04 确认部分物料之 Item Attributes 设定不正确且系统采用标准 INV-to-FA 功能运作，同意先行正式结案。"
+      },
+      "en": {
+        "statusText": "Resolved / Completed",
+        "summary": "Finance reported that inventory items prefixed with EP, SE, and PC in Inventory Organization NO2 (141 items totaling HKD 26,739,526.53) failed to automatically transfer to the Fixed Assets (FA) module upon stock receipt for depreciation and asset management. Assisted in investigating the auto-transfer mechanism, interface errors, and item master setup.",
+        "resolution": "1. Audited the attached NO2 FA items.xlsx report (141 items, 87,585 total on-hand units, HKD 26,739,526.53 total value), confirming 100% of quantities and values reside in Subinventory (zero in Receiving and Intransit), while identifying 2 non-target prefix items (MK, MS), 3 category-mismatched items (SE items assigned to [EP] category), and 28 low-value accessories priced below HKD 100. 2. Provided Oracle EBS R12 Asset Tracking (INV-to-FA) setup verification paths and three read-only diagnostic SQL scripts covering Item Master flags (Track in Install Base, Create Fixed Asset, Asset Category), Costing/SLA status, and the FA_MASS_ADDITIONS queue. 3. Following empirical testing of AP-to-FA behavior and Item Master review by business user Vivian Yuen on 2026-12-04, it was confirmed that the system transfers assets via standard Inventory-to-FA functionality and that the missing transfers were caused by incorrect Item Attributes setup; both parties agreed to formally close the case on 2026-12-05.",
+        "remarks": "Generated Case Study Summary Report (ERP-CS-2026-1205-01, bilingual Chinese & English) and bilingual closing notification email draft. Business user Vivian Yuen confirmed on 2026-12-04 that incorrect Item Attributes caused the missing FA transfers and verified standard INV-to-FA operation; case formally closed."
+      }
+    }
+  }
+];
+    const I18N = {
+      "zh-HK": {
+        appTitle: "Oracle EBS R12 用戶支援月度管理儀表板",
+        appSubtitle: "管理層高階摘要（Executive Summary）• 支援個案統計、處理週期分佈與跟進狀態",
+        btnExport: "匯出 PDF", lblMonth: "匯報月份", lblDept: "所屬部門", lblModule: "系統模組", lblOwnerFilter: "負責人", lblStatus: "處理狀態",
+        lblSearch: "關鍵字搜尋（編號／提報人／負責人／摘要）", searchPlaceholder: "輸入編號、人名或關鍵字...", btnReset: "重設篩選",
+        optAll: "全部", optCompleted: "已解決／已完成", optInProgress: "進行中／待確認",
+        kpiTotal: "總支援個案數", kpiTotalSub: (c, p) => `已完成 ${c} 宗 • 進行中 ${p} 宗`,
+        kpiRate: "解決完成率", kpiRateSub: (c, t) => `${c} / ${t} 宗已正式結案`,
+        kpiPending: "進行中及待確認", kpiPendingSub: "月底仍需持續跟進項目",
+        kpiOverdue: "滯留超過 7 天個案", kpiOverdueSub: "處理週期 > 7 天（含已完成）",
+        kpiAvgDays: "平均處理天數", kpiAvgDaysSub: (med, max) => `中位數 ${med} 天 • 最長 ${max} 天`,
+        kpiHours: "累計顧問工時", kpiHoursSub: (avg) => `平均每宗投入 ${avg} 小時`,
+        kpiSR: "進行中 Oracle SR", kpiSRSub: (totSr) => `累計關聯 SR 個案：${totSr} 宗`,
+        watchTitle: "未結案／進行中個案跟進重點", watchHint: "優先展示尚未結案或滯留超過 7 天之支援項目", watchEmpty: "目前篩選條件下並無未結案之支援個案。",
+        c1Title: "處理天數分佈直方圖（Histogram）", c1Desc: "按處理週期區間統計個案分佈，識別快速結案與長尾滯留情況",
+        bins: ["0–3 天", "4–7 天", "8–14 天", "15+ 天"], unitCases: "宗", unitHours: "小時", unitDays: "天",
+        c2Title: "部門與系統模組統計（Bar Chart）", c2Desc: "支援切換「個案數量」或「累計顧問工時（小時）」檢視資源分佈",
+        btnMetricCases: "個案數", btnMetricHours: "工時 (h)", grpDept: "按所屬部門（Department）", grpModule: "按系統模組（System Module）",
+        c3Title: "個案處理狀態結構（Status Breakdown）", c3Desc: "已完成、進行中（≤7 天）與進行中滯留（>7 天）比例",
+        stDone: "已解決／已完成", stActiveNormal: "進行中（≤ 7 天）", stActiveLag: "進行中（滯留 > 7 天）",
+        c4Title: "個案類型與根本原因分析（Type & Root Cause）", c4Desc: "按工作性質與成因分類統計，輔助預防性優化與培訓規劃",
+        c5Title: "各負責人處理個案與工時分佈（Workload by Owner）", c5Desc: "統計每位負責人的處理個案數量、已完成／進行中狀態拆解及累計顧問工時",
+        ownerSubFmt: (done, active, hrs) => `已完成 ${done} • 進行中 ${active} • 累計 ${hrs}h`,
+        grpType: "按個案類型（Case Type）", grpCause: "按根本原因分類（Root Cause）",
+        tblTitle: "支援個案詳細記錄表", tblHint: "點擊「查看細節」可展開完整技術排查方案與備註（匯出 PDF 時自動展開全部細節）",
+        thId: "個案編號 ↕", thDate: "處理日期 ↕", thDept: "部門／提報人 ↕", thMod: "系統模組 ↕", thSummary: "問題／需求摘要",
+        thOwner: "負責人 ↕", thStatus: "處理狀態 ↕", thDays: "天數 ↕", thHours: "工時 ↕", thAction: "詳情",
+        btnViewDetail: "查看細節", btnHideDetail: "收起細節", lblResolution: "處理方案與技術細節", lblMetaInfo: "個案屬性與備註",
+        lblTargetDate: "預計完成日期", lblCompletedDate: "實際完成日期", lblOwner: "負責人", lblPriority: "優先級",
+        lblRootCause: "根本原因分類", lblSR: "Oracle SR 編號", lblRemarks: "備註", noneText: "無", pendingText: "待定",
+        footerLeft: "資料來源：HKBN User Support Monthly Report（唯讀管理層視圖）", footerRight: "顧問負責人：Eric Au • 報表基準日：2026-12-05"
+      },
+      "zh-CN": {
+        appTitle: "Oracle EBS R12 用户支援月度管理仪表板",
+        appSubtitle: "管理层高阶摘要（Executive Summary）• 支援个案统计、处理周期分布与跟进状态",
+        btnExport: "导出 PDF", lblMonth: "汇报月份", lblDept: "所属部门", lblModule: "系统模块", lblOwnerFilter: "负责人", lblStatus: "处理状态",
+        lblSearch: "关键字搜索（编号／提报人／负责人／摘要）", searchPlaceholder: "输入编号、人名或关键字...", btnReset: "重设筛选",
+        optAll: "全部", optCompleted: "已解决／已完成", optInProgress: "进行中／待确认",
+        kpiTotal: "总支援个案数", kpiTotalSub: (c, p) => `已完成 ${c} 宗 • 进行中 ${p} 宗`,
+        kpiRate: "解决完成率", kpiRateSub: (c, t) => `${c} / ${t} 宗已正式结案`,
+        kpiPending: "进行中及待确认", kpiPendingSub: "月底仍需持续跟进项目",
+        kpiOverdue: "滞留超过 7 天个案", kpiOverdueSub: "处理周期 > 7 天（含已完成）",
+        kpiAvgDays: "平均处理天数", kpiAvgDaysSub: (med, max) => `中位数 ${med} 天 • 最长 ${max} 天`,
+        kpiHours: "累计顾问工时", kpiHoursSub: (avg) => `平均每宗投入 ${avg} 小时`,
+        kpiSR: "进行中 Oracle SR", kpiSRSub: (totSr) => `累计关联 SR 个案：${totSr} 宗`,
+        watchTitle: "未结案／进行中个案跟进重点", watchHint: "优先展示尚未结案或滞留超过 7 天之支援项目", watchEmpty: "当前筛选条件下并无未结案之支援个案。",
+        c1Title: "处理天数分布直方图（Histogram）", c1Desc: "按处理周期区间统计个案分布，识别快速结案与长尾滞留情况",
+        bins: ["0–3 天", "4–7 天", "8–14 天", "15+ 天"], unitCases: "宗", unitHours: "小时", unitDays: "天",
+        c2Title: "部门与系统模块统计（Bar Chart）", c2Desc: "支持切换「个案数量」或「累计顾问工时（小时）」检视资源分布",
+        btnMetricCases: "个案数", btnMetricHours: "工时 (h)", grpDept: "按所属部门（Department）", grpModule: "按系统模块（System Module）",
+        c3Title: "个案处理状态结构（Status Breakdown）", c3Desc: "已完成、进行中（≤7 天）与进行中滞留（>7 天）比例",
+        stDone: "已解决／已完成", stActiveNormal: "进行中（≤ 7 天）", stActiveLag: "进行中（滞留 > 7 天）",
+        c4Title: "个案类型与根本原因分析（Type & Root Cause）", c4Desc: "按工作性质与成因分类统计，辅助预防性优化与培训规划",
+        c5Title: "各负责人处理个案与工时分布（Workload by Owner）", c5Desc: "统计每位负责人的处理个案数量、已完成／进行中状态拆解及累计顾问工时",
+        ownerSubFmt: (done, active, hrs) => `已完成 ${done} • 进行中 ${active} • 累计 ${hrs}h`,
+        grpType: "按个案类型（Case Type）", grpCause: "按根本原因分类（Root Cause）",
+        tblTitle: "支援个案详细记录表", tblHint: "点击「查看细节」可展开完整技术排查方案与备注（导出 PDF 时自动展开全部细节）",
+        thId: "个案编号 ↕", thDate: "处理日期 ↕", thDept: "部门／提报人 ↕", thMod: "系统模块 ↕", thSummary: "问题／需求摘要",
+        thOwner: "负责人 ↕", thStatus: "处理状态 ↕", thDays: "天数 ↕", thHours: "工时 ↕", thAction: "详情",
+        btnViewDetail: "查看细节", btnHideDetail: "收起细节", lblResolution: "处理方案与技术细节", lblMetaInfo: "个案属性与备注",
+        lblTargetDate: "预计完成日期", lblCompletedDate: "实际完成日期", lblOwner: "负责人", lblPriority: "优先级",
+        lblRootCause: "根本原因分类", lblSR: "Oracle SR 编号", lblRemarks: "备注", noneText: "无", pendingText: "待定",
+        footerLeft: "数据来源：HKBN User Support Monthly Report（只读管理层视图）", footerRight: "顾问负责人：Eric Au • 报表基准日：2026-12-05"
+      },
+      "en": {
+        appTitle: "Oracle EBS R12 User Support Monthly Dashboard",
+        appSubtitle: "Executive Summary • Support Case Analytics, Resolution Cycle Distribution & Action Tracking",
+        btnExport: "Export PDF", lblMonth: "Reporting Month", lblDept: "Department", lblModule: "System Module", lblOwnerFilter: "Owner", lblStatus: "Status",
+        lblSearch: "Keyword Search (Case ID / Reporter / Owner / Summary)", searchPlaceholder: "Search ID, person, or keywords...", btnReset: "Reset Filters",
+        optAll: "All", optCompleted: "Resolved / Completed", optInProgress: "In Progress / Pending",
+        kpiTotal: "Total Support Cases", kpiTotalSub: (c, p) => `${c} Resolved • ${p} In Progress`,
+        kpiRate: "Resolution Rate", kpiRateSub: (c, t) => `${c} of ${t} cases formally closed`,
+        kpiPending: "In Progress & Pending", kpiPendingSub: "Open items requiring follow-up",
+        kpiOverdue: "Cases > 7 Days", kpiOverdueSub: "Processing cycle > 7 days (incl. closed)",
+        kpiAvgDays: "Avg. Resolution Days", kpiAvgDaysSub: (med, max) => `Median: ${med}d • Max: ${max}d`,
+        kpiHours: "Total Consultant Hours", kpiHoursSub: (avg) => `Avg. ${avg} hrs per case`,
+        kpiSR: "Active Oracle SRs", kpiSRSub: (totSr) => `Total SR-linked cases: ${totSr}`,
+        watchTitle: "Open & In-Progress Case Watchlist", watchHint: "Prioritizing unresolved cases or items aged over 7 days for management review", watchEmpty: "No open support cases match the current filter criteria.",
+        c1Title: "Processing Days Distribution (Histogram)", c1Desc: "Distribution across turnaround time buckets to spot quick wins vs. long-tail delays",
+        bins: ["0–3 Days", "4–7 Days", "8–14 Days", "15+ Days"], unitCases: "cases", unitHours: "hrs", unitDays: "d",
+        c2Title: "Department & Module Breakdown (Bar Chart)", c2Desc: "Toggle between Case Count and Consultant Hours to evaluate workload allocation",
+        btnMetricCases: "Cases", btnMetricHours: "Hours (h)", grpDept: "By Department", grpModule: "By System Module",
+        c3Title: "Case Status Breakdown", c3Desc: "Proportion of Resolved, Active (≤7 Days), and Aged Active (>7 Days) cases",
+        stDone: "Resolved / Completed", stActiveNormal: "In Progress (≤ 7 Days)", stActiveLag: "In Progress (> 7 Days)",
+        c4Title: "Case Type & Root Cause Analysis", c4Desc: "Categorization by request type and root cause to guide preventive improvements",
+        c5Title: "Cases & Hours Handled by Owner (Workload Breakdown)", c5Desc: "Case volume, resolved vs. active split, and cumulative consultant hours per owner",
+        ownerSubFmt: (done, active, hrs) => `${done} Resolved • ${active} Active • ${hrs}h`,
+        grpType: "By Case Type", grpCause: "By Root Cause Category",
+        tblTitle: "Support Case Detailed Log", tblHint: "Click 'View Details' to expand full technical resolution steps and remarks (auto-expanded on PDF export)",
+        thId: "Case ID ↕", thDate: "Start Date ↕", thDept: "Dept / Reporter ↕", thMod: "Module ↕", thSummary: "Issue / Requirement Summary",
+        thOwner: "Owner ↕", thStatus: "Status ↕", thDays: "Days ↕", thHours: "Hours ↕", thAction: "Details",
+        btnViewDetail: "View Details", btnHideDetail: "Hide Details", lblResolution: "Resolution Plan & Technical Details", lblMetaInfo: "Case Attributes & Remarks",
+        lblTargetDate: "Target Completion Date", lblCompletedDate: "Actual Completion Date", lblOwner: "Owner", lblPriority: "Priority",
+        lblRootCause: "Root Cause Category", lblSR: "Oracle SR Number", lblRemarks: "Remarks", noneText: "None", pendingText: "Pending",
+        footerLeft: "Data Source: HKBN User Support Monthly Report (Read-Only Executive View)", footerRight: "Lead Consultant: Eric Au • As-of Date: 2026-12-05"
+      }
+    };
+    let currentLang = "zh-HK", barMetric = "cases", sortState = { key: "id", asc: true }, expandedIds = new Set();
+    function initFilters() {
+      const t = I18N[currentLang];
+      const monthSel = document.getElementById("filter-month"), deptSel = document.getElementById("filter-dept"), modSel = document.getElementById("filter-module"), ownerSel = document.getElementById("filter-owner"), statusSel = document.getElementById("filter-status");
+      const prevMonth = monthSel.value || "ALL", prevDept = deptSel.value || "ALL", prevMod = modSel.value || "ALL", prevOwner = ownerSel.value || "ALL", prevStatus = statusSel.value || "ALL";
+      const months = [...new Set(CASES_DATA.map(c => c.month))].sort().reverse(), depts = [...new Set(CASES_DATA.map(c => c.department))].sort(), mods = [...new Set(CASES_DATA.map(c => c.module))].sort(), owners = [...new Set(CASES_DATA.map(c => c.owner).filter(Boolean))].sort();
+      monthSel.innerHTML = `<option value="ALL">${t.optAll}</option>` + months.map(m => `<option value="${m}">${m}</option>`).join("");
+      deptSel.innerHTML = `<option value="ALL">${t.optAll}</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+      modSel.innerHTML = `<option value="ALL">${t.optAll}</option>` + mods.map(m => `<option value="${m}">${m}</option>`).join("");
+      ownerSel.innerHTML = `<option value="ALL">${t.optAll}</option>` + owners.map(o => `<option value="${o}">${o}</option>`).join("");
+      statusSel.innerHTML = `<option value="ALL">${t.optAll}</option><option value="completed">${t.optCompleted}</option><option value="in_progress">${t.optInProgress}</option>`;
+      monthSel.value = [...monthSel.options].some(o => o.value === prevMonth) ? prevMonth : "ALL";
+      deptSel.value = [...deptSel.options].some(o => o.value === prevDept) ? prevDept : "ALL";
+      modSel.value = [...modSel.options].some(o => o.value === prevMod) ? prevMod : "ALL";
+      ownerSel.value = [...ownerSel.options].some(o => o.value === prevOwner) ? prevOwner : "ALL";
+      statusSel.value = [...statusSel.options].some(o => o.value === prevStatus) ? prevStatus : "ALL";
+    }
+    function setLanguage(lang) { currentLang = lang; document.documentElement.lang = lang; document.querySelectorAll(".lang-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.lang === lang)); applyStaticLabels(); initFilters(); renderAll(); }
+    function setBarMetric(metric) { barMetric = metric; document.getElementById("btn-metric-cases").classList.toggle("active", metric === "cases"); document.getElementById("btn-metric-hours").classList.toggle("active", metric === "hours"); renderAll(); }
+    function resetFilters() { document.getElementById("filter-month").value = "ALL"; document.getElementById("filter-dept").value = "ALL"; document.getElementById("filter-module").value = "ALL"; document.getElementById("filter-owner").value = "ALL"; document.getElementById("filter-status").value = "ALL"; document.getElementById("filter-search").value = ""; renderAll(); }
+    function sortBy(key) { if (sortState.key === key) sortState.asc = !sortState.asc; else { sortState.key = key; sortState.asc = true; } renderAll(); }
+    function toggleDetail(id) { if (expandedIds.has(id)) expandedIds.delete(id); else expandedIds.add(id); renderTable(getFilteredData()); }
+    function exportToPDF() { window.print(); }
+    function applyStaticLabels() {
+      const t = I18N[currentLang];
+      document.getElementById("ui-app-title").textContent = t.appTitle; document.getElementById("ui-app-subtitle").textContent = t.appSubtitle; document.getElementById("ui-btn-export").textContent = t.btnExport;
+      document.getElementById("ui-lbl-month").textContent = t.lblMonth; document.getElementById("ui-lbl-dept").textContent = t.lblDept; document.getElementById("ui-lbl-module").textContent = t.lblModule;
+      document.getElementById("ui-lbl-owner").textContent = t.lblOwnerFilter; document.getElementById("ui-lbl-status").textContent = t.lblStatus; document.getElementById("ui-lbl-search").textContent = t.lblSearch;
+      document.getElementById("filter-search").placeholder = t.searchPlaceholder; document.getElementById("ui-btn-reset").textContent = t.btnReset; document.getElementById("ui-watch-title").textContent = t.watchTitle;
+      document.getElementById("ui-watch-hint").textContent = t.watchHint; document.getElementById("ui-c1-title").textContent = t.c1Title; document.getElementById("ui-c1-desc").textContent = t.c1Desc;
+      document.getElementById("ui-c2-title").textContent = t.c2Title; document.getElementById("ui-c2-desc").textContent = t.c2Desc; document.getElementById("btn-metric-cases").textContent = t.btnMetricCases;
+      document.getElementById("btn-metric-hours").textContent = t.btnMetricHours; document.getElementById("ui-c3-title").textContent = t.c3Title; document.getElementById("ui-c3-desc").textContent = t.c3Desc;
+      document.getElementById("ui-c4-title").textContent = t.c4Title; document.getElementById("ui-c4-desc").textContent = t.c4Desc; document.getElementById("ui-c5-title").textContent = t.c5Title;
+      document.getElementById("ui-c5-desc").textContent = t.c5Desc; document.getElementById("ui-leg-done").textContent = t.stDone; document.getElementById("ui-leg-active").textContent = t.optInProgress;
+      document.getElementById("ui-tbl-title").textContent = t.tblTitle; document.getElementById("ui-tbl-hint").textContent = t.tblHint; document.getElementById("th-id").textContent = t.thId;
+      document.getElementById("th-date").textContent = t.thDate; document.getElementById("th-dept").textContent = t.thDept; document.getElementById("th-mod").textContent = t.thMod;
+      document.getElementById("th-summary").textContent = t.thSummary; document.getElementById("th-owner").textContent = t.thOwner; document.getElementById("th-status").textContent = t.thStatus;
+      document.getElementById("th-days").textContent = t.thDays; document.getElementById("th-hours").textContent = t.thHours; document.getElementById("th-action").textContent = t.thAction;
+      document.getElementById("ui-footer-left").textContent = t.footerLeft; document.getElementById("ui-footer-right").textContent = t.footerRight;
+    }
+    function getFilteredData() {
+      const m = document.getElementById("filter-month").value, d = document.getElementById("filter-dept").value, mod = document.getElementById("filter-module").value, own = document.getElementById("filter-owner").value, st = document.getElementById("filter-status").value, q = document.getElementById("filter-search").value.trim().toLowerCase();
+      return CASES_DATA.filter(item => {
+        if (m !== "ALL" && item.month !== m) return false; if (d !== "ALL" && item.department !== d) return false; if (mod !== "ALL" && item.module !== mod) return false; if (own !== "ALL" && item.owner !== own) return false; if (st !== "ALL" && item.statusCategory !== st) return false;
+        if (q) { const loc = item.i18n[currentLang]; const hay = [item.id, item.reporter, item.owner, item.department, item.module, item.type, item.rootCause, item.srNumber, loc.summary, loc.resolution, loc.remarks].join(" ").toLowerCase(); if (!hay.includes(q)) return false; }
+        return true;
+      }).sort((a, b) => { const k = sortState.key, va = a[k], vb = b[k]; return typeof va === "string" ? (sortState.asc ? va.localeCompare(vb) : vb.localeCompare(va)) : (sortState.asc ? (va - vb) : (vb - va)); });
+    }
+    function renderKPIs(data) {
+      const t = I18N[currentLang], total = data.length, completed = data.filter(c => c.statusCategory === "completed").length, inProgress = total - completed;
+      const rate = total > 0 ? ((completed / total) * 100).toFixed(1) : "0.0", overdue = data.filter(c => c.days > 7).length;
+      const daysArr = data.map(c => c.days).sort((a, b) => a - b), avgDays = total > 0 ? (daysArr.reduce((s, v) => s + v, 0) / total).toFixed(1) : "0.0";
+      const medDays = total > 0 ? (total % 2 !== 0 ? daysArr[Math.floor(total / 2)] : ((daysArr[total / 2 - 1] + daysArr[total / 2]) / 2).toFixed(1)) : 0;
+      const maxDays = total > 0 ? daysArr[total - 1] : 0, totalHours = data.reduce((s, c) => s + c.hours, 0), avgHours = total > 0 ? (totalHours / total).toFixed(1) : "0.0";
+      const srCases = data.filter(c => c.srNumber && c.srNumber.trim() !== ""), activeSR = srCases.filter(c => c.statusCategory !== "completed").length;
+      document.getElementById("kpi-container").innerHTML = `
+        <div class="kpi-card"><div class="kpi-title">${t.kpiTotal}</div><div class="kpi-value">${total}</div><div class="kpi-sub">${t.kpiTotalSub(completed, inProgress)}</div></div>
+        <div class="kpi-card kpi-success"><div class="kpi-title">${t.kpiRate}</div><div class="kpi-value">${rate}%</div><div class="progress-track"><div class="progress-fill" style="width:${rate}%"></div></div><div class="kpi-sub">${t.kpiRateSub(completed, total)}</div></div>
+        <div class="kpi-card kpi-warning"><div class="kpi-title">${t.kpiPending}</div><div class="kpi-value">${inProgress}</div><div class="kpi-sub">${t.kpiPendingSub}</div></div>
+        <div class="kpi-card kpi-danger"><div class="kpi-title">${t.kpiOverdue}</div><div class="kpi-value">${overdue}</div><div class="kpi-sub">${t.kpiOverdueSub}</div></div>
+        <div class="kpi-card kpi-accent"><div class="kpi-title">${t.kpiAvgDays}</div><div class="kpi-value">${avgDays} <span style="font-size:15px;font-weight:600;color:var(--text-muted);">${t.unitDays}</span></div><div class="kpi-sub">${t.kpiAvgDaysSub(medDays, maxDays)}</div></div>
+        <div class="kpi-card"><div class="kpi-title">${t.kpiHours}</div><div class="kpi-value">${totalHours.toFixed(1)} <span style="font-size:15px;font-weight:600;color:var(--text-muted);">h</span></div><div class="kpi-sub">${t.kpiHoursSub(avgHours)}</div></div>
+        <div class="kpi-card kpi-accent"><div class="kpi-title">${t.kpiSR}</div><div class="kpi-value">${activeSR}</div><div class="kpi-sub">${t.kpiSRSub(srCases.length)}</div></div>
+      `;
+    }
+    function renderWatchlist(data) {
+      const t = I18N[currentLang], pendingItems = data.filter(c => c.statusCategory !== "completed");
+      document.getElementById("watch-count-badge").textContent = pendingItems.length;
+      const container = document.getElementById("watchlist-container");
+      if (pendingItems.length === 0) { container.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:6px 0;">${t.watchEmpty}</div>`; return; }
+      container.innerHTML = pendingItems.map(c => { const loc = c.i18n[currentLang]; const isLag = c.days > 7; return `<div class="watch-item"><div class="watch-item-top"><div><span class="case-id-pill">${c.id}</span><span style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-left:6px;">${c.department} &bull; ${c.module}</span></div><span class="tag ${isLag ? 'tag-danger' : 'tag-warning'}">${c.days} ${t.unitDays}</span></div><div style="font-size:13px; font-weight:600; color:var(--text-main);">${loc.statusText}</div><div style="font-size:12.5px; color:var(--text-secondary);">${loc.summary}</div><div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${t.lblOwner}: <strong>${c.owner}</strong> &bull; ${t.lblTargetDate}: <strong>${c.targetDate || t.pendingText}</strong> &bull; ${c.reporter}</div></div>`; }).join("");
+    }
+    function renderHistogram(data) {
+      const t = I18N[currentLang], counts = [0, 0, 0, 0];
+      data.forEach(c => { if (c.days <= 3) counts[0]++; else if (c.days <= 7) counts[1]++; else if (c.days <= 14) counts[2]++; else counts[3]++; });
+      const maxVal = Math.max(...counts, 1), colors = ["#10b981", "#0284c7", "#f59e0b", "#ef4444"];
+      document.getElementById("chart-histogram").innerHTML = `<div class="hist-wrap">${counts.map((cnt, idx) => `<div class="hist-col"><div class="hist-val">${cnt} <span style="font-size:11px;font-weight:500;color:var(--text-muted);">${t.unitCases}</span></div><div class="hist-bar" style="height:${cnt === 0 ? 4 : Math.round((cnt / maxVal) * 140)}px; background:${cnt === 0 ? '#e2e8f0' : colors[idx]};"></div></div>`).join("")}</div><div class="hist-labels">${t.bins.map(b => `<div class="hist-label">${b}</div>`).join("")}</div>`;
+    }
+    function buildHorizontalBars(items, color, unitLabel) {
+      const maxVal = Math.max(...items.map(i => i.value), 1);
+      return `<div class="hbar-list">` + items.map(item => `<div class="hbar-row"><div class="hbar-meta"><span class="hbar-name">${item.label}</span><span class="hbar-num">${Number.isInteger(item.value) ? item.value : item.value.toFixed(1)} ${unitLabel}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${(item.value / maxVal) * 100}%; background:${color};"></div></div></div>`).join("") + `</div>`;
+    }
+    function renderDeptModuleChart(data) {
+      const t = I18N[currentLang], unit = barMetric === "cases" ? t.unitCases : t.unitHours;
+      const agg = (fn) => { const m = new Map(); data.forEach(c => { const k = fn(c); m.set(k, (m.get(k) || 0) + (barMetric === "cases" ? 1 : c.hours)); }); return [...m.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value); };
+      document.getElementById("chart-dept-module").innerHTML = `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;"><div><div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:10px;">${t.grpDept}</div>${buildHorizontalBars(agg(c => c.department), "#1e40af", unit)}</div><div><div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:10px;">${t.grpModule}</div>${buildHorizontalBars(agg(c => c.module), "#0284c7", unit)}</div></div>`;
+    }
+    function renderStatusDonut(data) {
+      const t = I18N[currentLang], total = data.length, done = data.filter(c => c.statusCategory === "completed").length, activeNorm = data.filter(c => c.statusCategory !== "completed" && c.days <= 7).length, activeLag = data.filter(c => c.statusCategory !== "completed" && c.days > 7).length;
+      const segs = [{ label: t.stDone, count: done, color: "#059669" }, { label: t.stActiveNormal, count: activeNorm, color: "#f59e0b" }, { label: t.stActiveLag, count: activeLag, color: "#dc2626" }];
+      const r = 56, circ = 2 * Math.PI * r; let off = 0;
+      const circles = total === 0 ? `<circle cx="75" cy="75" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="20"></circle>` : segs.map(s => { const len = (s.count / total) * circ; const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="20" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"></circle>`; off += len; return el; }).join("");
+      document.getElementById("chart-status-donut").innerHTML = `<div class="donut-layout"><svg width="150" height="150" viewBox="0 0 150 150">${circles}<text x="75" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">${total}</text><text x="75" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${t.unitCases}</text></svg><div class="donut-legend">${segs.map(s => `<div class="legend-item"><div class="legend-left"><span class="legend-dot" style="background:${s.color};"></span><span>${s.label}</span></div><div style="font-weight:700; color:var(--text-secondary);">${s.count} (${total > 0 ? ((s.count / total) * 100).toFixed(1) : "0.0"}%)</div></div>`).join("")}</div></div>`;
+    }
+    function renderTypeCauseChart(data) {
+      const t = I18N[currentLang];
+      const cntBy = (fn) => { const m = new Map(); data.forEach(c => { const k = fn(c); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value); };
+      document.getElementById("chart-type-cause").innerHTML = `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;"><div><div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:10px;">${t.grpType}</div>${buildHorizontalBars(cntBy(c => c.type), "#4f46e5", t.unitCases)}</div><div><div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:10px;">${t.grpCause}</div>${buildHorizontalBars(cntBy(c => c.rootCause), "#0d9488", t.unitCases)}</div></div>`;
+    }
+    function renderOwnerChart(data) {
+      const t = I18N[currentLang], m = new Map();
+      data.forEach(c => { const k = c.owner || "Unassigned"; if (!m.has(k)) m.set(k, { owner: k, total: 0, done: 0, active: 0, hours: 0 }); const r = m.get(k); r.total += 1; r.hours += c.hours; if (c.statusCategory === "completed") r.done += 1; else r.active += 1; });
+      const list = [...m.values()].sort((a, b) => b.total - a.total || b.hours - a.hours), maxTotal = Math.max(...list.map(i => i.total), 1);
+      if (list.length === 0) { document.getElementById("chart-owner-workload").innerHTML = `<div style="font-size:13px; color:var(--text-muted);">${t.watchEmpty}</div>`; return; }
+      document.getElementById("chart-owner-workload").innerHTML = `<div class="hbar-list">${list.map(item => `<div class="hbar-row"><div class="hbar-meta"><span class="hbar-name">${item.owner}</span><span class="hbar-num">${item.total} ${t.unitCases}<span style="font-weight:500; font-size:12px; color:var(--text-muted); margin-left:6px;">(${t.ownerSubFmt(item.done, item.active, item.hours.toFixed(1))})</span></span></div><div class="hbar-track" style="display:flex; height:14px;"><div style="width:${(item.done / maxTotal) * 100}%; background:#059669; height:100%;"></div><div style="width:${(item.active / maxTotal) * 100}%; background:#f59e0b; height:100%;"></div></div></div>`).join("")}</div>`;
+    }
+    function renderTable(data) {
+      const t = I18N[currentLang]; document.getElementById("tbl-count-badge").textContent = data.length;
+      document.getElementById("cases-tbody").innerHTML = data.map(c => {
+        const loc = c.i18n[currentLang], isDone = c.statusCategory === "completed", isOpen = expandedIds.has(c.id), tagClass = isDone ? "tag-success" : (c.days > 7 ? "tag-danger" : "tag-warning");
+        return `<tr class="main-row"><td><span class="case-id-pill">${c.id}</span></td><td style="white-space:nowrap;">${c.startDate}</td><td><div style="font-weight:600;">${c.department}</div><div style="font-size:12px; color:var(--text-muted);">${c.reporter}</div></td><td><div style="font-weight:600;">${c.module}</div><div style="font-size:11.5px; color:var(--text-muted);">${c.type}</div></td><td class="summary-cell">${loc.summary}</td><td style="font-weight:600; white-space:nowrap;">${c.owner}</td><td><span class="tag ${tagClass}">${loc.statusText}</span></td><td style="font-weight:700; white-space:nowrap;">${c.days} ${t.unitDays}</td><td style="font-weight:600; white-space:nowrap;">${c.hours.toFixed(1)} h</td><td><button type="button" class="btn-detail" onclick="toggleDetail('${c.id}')">${isOpen ? t.btnHideDetail : t.btnViewDetail}</button></td></tr><tr class="detail-row ${isOpen ? 'open' : ''}"><td colspan="10"><div class="detail-box"><div><div class="detail-heading">${t.lblResolution}</div><div class="detail-text">${loc.resolution}</div></div><div><div class="detail-heading">${t.lblMetaInfo}</div><div style="font-size:12.5px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px;"><div><strong>${t.lblOwner}:</strong> ${c.owner}</div><div><strong>${t.lblPriority}:</strong> ${c.priority}</div><div><strong>${t.lblRootCause}:</strong> ${c.rootCause}</div><div><strong>${t.lblTargetDate}:</strong> ${c.targetDate || t.pendingText}</div><div><strong>${t.lblCompletedDate}:</strong> ${c.completedDate || t.pendingText}</div><div><strong>${t.lblSR}:</strong> ${c.srNumber || t.noneText}</div><div style="margin-top:4px;"><strong>${t.lblRemarks}:</strong> ${loc.remarks || t.noneText}</div></div></div></div></td></tr>`;
+      }).join("");
+    }
+    function renderAll() { const filtered = getFilteredData(); renderKPIs(filtered); renderWatchlist(filtered); renderHistogram(filtered); renderDeptModuleChart(filtered); renderStatusDonut(filtered); renderTypeCauseChart(filtered); renderOwnerChart(filtered); renderTable(filtered); }
+    applyStaticLabels(); initFilters(); renderAll();
+  </script>
+</body>
+</html>
